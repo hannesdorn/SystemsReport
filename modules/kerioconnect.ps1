@@ -44,28 +44,40 @@ Function KerioConnectReport()
                         }
 
                         # 3. Zeitfilter prüfen (nur Einträge der letzten X Stunden)
-                        if ($parseSuccess -and ($parsedDate -ge $thresholdTime)) {
-
-                            # 4. Filter-Matching (mindestens ein Filter muss matchen, falls Filter vorhanden sind)
-                            $matchFound = $false
-                            if (-not $config.Include -or $config.Include.Count -eq 0) {
-                                $matchFound = $true # Wenn kein Filter definiert ist, alles übernehmen
-                            } else {
-                                foreach ($pattern in $config.Include) {
+                        if ($parseSuccess -and ($config.LastHours -eq 0 -or $parsedDate -ge $thresholdTime)) {
+                            # 4a. Exclude-Filter-Matching (falls ein Filter matcht, wird die Zeile ignoriert)
+                            $exclude = $false
+                            if ($config.Exclude -and $config.Exclude.Count -gt 0) {
+                                foreach ($pattern in $config.Exclude) {
                                     if ($line -match $pattern) {
-                                        $matchFound = $true
+                                        $exclude = $true
                                         break
                                     }
                                 }
                             }
 
-                            # Wenn Match erfolgreich, zum Ergebnis hinzufügen
-                            if ($matchFound) {
-                                $allEntries.Add([PSCustomObject]@{
-                                    SortDate      = $parsedDate
-                                    FormattedTime = $parsedDate.ToString('yyyy-MM-dd HH:mm:ss')
-                                    Text          = $logText # Alternativ $line, wenn der Zeitstempel im Text bleiben soll
-                                })
+                            if (-not $exclude) {
+                                # 4b. Filter-Matching (mindestens ein Filter muss matchen, falls Filter vorhanden sind)
+                                $include = $false
+                                if (-not $config.Include -or $config.Include.Count -eq 0) {
+                                    $include = $true # Wenn kein Filter definiert ist, alles übernehmen
+                                } else {
+                                    foreach ($pattern in $config.Include) {
+                                        if ($line -match $pattern) {
+                                            $include = $true
+                                            break
+                                        }
+                                    }
+                                }
+
+                                # Wenn Match erfolgreich, zum Ergebnis hinzufügen
+                                if ($include) {
+                                    $allEntries.Add([PSCustomObject]@{
+                                        SortDate      = $parsedDate
+                                        FormattedTime = $parsedDate.ToString('yyyy-MM-dd HH:mm:ss')
+                                        Text          = $logText # Alternativ $line, wenn der Zeitstempel im Text bleiben soll
+                                    })
+                                }
                             }
                         }
                     }

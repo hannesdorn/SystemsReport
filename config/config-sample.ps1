@@ -82,6 +82,10 @@ $iApplicationEventLastHours = 25
 #         Title = 'error.log'
 #         Path = 'C:\Program Files\Kerio\MailServer\store\logs\error.log'
 #         LastHours = 25
+#         Exclude = @(
+#             'SMTP: User (.*) doesn\'t exist\. Attempt from IP address (.*)\.',
+#             'Failed SMTP login from (.*) with SASL method LOGIN\.'
+#         )
 #         Include = @(
 #             '.*{smtps}.*',
 #             '.*{spam}.*'
