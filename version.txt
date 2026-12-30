@@ -1,3 +1,6 @@
+Version 0.7.9
+Config: KerioConnect: Added filter to exclude lines
+
 Version 0.7.8
 Config: Added missing default entries for modules
 

@@ -3,7 +3,7 @@
 #
 # powershell.exe -File SystemsReport.ps1
 
-[string]$sVersion = "0.7.7"
+[string]$sVersion = "0.7.9"
 
 # Functions
 . "functions\host.ps1"
